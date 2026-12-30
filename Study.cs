@@ -28,9 +28,9 @@ namespace MyMassiveHeatSink
             //研究栏添加反熵热量中和器
             // PressureManagement: 对应原版“压力管理”科技。
             var unlocked = Db.Get().Techs.Get("PressureManagement").unlockedItemIDs;
-            if (!unlocked.Contains("MyMassiveHeatSink"))
+            if (!unlocked.Contains(Patches.MassiveHeatSinkConfig.ID))
             {
-                unlocked.Add("MyMassiveHeatSink");
+                unlocked.Add(Patches.MassiveHeatSinkConfig.ID);
             }
             techRegistered = true;
             global::Debug.Log("在数据初始化后执行");

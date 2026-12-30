@@ -9,14 +9,6 @@ namespace MyMassiveHeatSink
     internal class STRINGS
     {
         /// <summary>
-        /// 手动触发字符串键注册（通常由 Localize 流程间接调用）。
-        /// </summary>
-        public static void DoReplacement()
-        {
-            LocString.CreateLocStringKeys(typeof(STRINGS), "");
-        }
-
-        /// <summary>
         /// 建筑字符串命名空间。
         /// </summary>
         public class BUILDINGS
@@ -76,7 +68,7 @@ namespace MyMassiveHeatSink
             /// <summary>
             /// Mod 选项：降温效果提示。
             /// </summary>
-            public static LocString OPTION_COOLING_TOOLTIP = "设置反熵热量中和器的每秒降温效果";
+            public static LocString OPTION_COOLING_TOOLTIP = "额外换热功率（kDTU/s）：负数制冷，正数放热。建筑另有固定的 64 kDTU/s 制冷（工作时）";
 
             /// <summary>
             /// Mod 选项：最低工作温度提示（标题复用 UI_1）。

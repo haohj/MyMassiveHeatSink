@@ -48,8 +48,8 @@ msgstr "Эффект охлаждения"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP"
-msgid "设置反熵热量中和器的每秒降温效果"
-msgstr "Задает охлаждение в секунду для тепло-нейтрализатора"
+msgid "额外换热功率（kDTU/s）：负数制冷，正数放热。建筑另有固定的 64 kDTU/s 制冷（工作时）"
+msgstr "Дополнительный теплообмен (кДТЕ/с): отрицательные значения охлаждают, положительные нагревают. При работе здание также всегда охлаждает на 64 кДТЕ/с"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP"

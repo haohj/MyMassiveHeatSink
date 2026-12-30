@@ -26,16 +26,18 @@
 配置类：`Config.cs`
 
 - `ExhaustKilowattsWhenActive`
-  - 含义：建筑工作时额外吸/放热功率（kW）。
+  - 含义：建筑工作时额外吸/放热功率（kW），不含建筑固定的 -64 kW 制冷。
+  - 默认值：`-64`。
   - 负值表示吸热（制冷），正值表示放热。
   - 当前限制：`[-64.0, 500.0]`（代码中仍会做安全钳制）。
 - `minimumTemperature`（对应代码属性 `MinimumTemperatureC`，配置文件中只识别 `minimumTemperature`）
   - 含义：最低工作温度（单位：摄氏度）。
   - 低于该温度时建筑停止工作。
+  - 默认值：`-173`。
   - 当前限制：`[-173.0, 200.0]`。
-- `config.json`（Mod 根目录）
-  - 运行时会尝试读取并覆盖配置项。
-  - 若文件缺失或读取失败，回退到现有配置（不会中断 Mod 加载）。
+- 配置文件位置：`mods/config/MyMassiveHeatSink/config.json`（在游戏“Mod 选项”中保存后生成）
+  - 与 Mod 安装目录分开存放，更新 Mod 不会覆盖玩家设置。
+  - 文件缺失或读取失败时使用默认值。
 
 ## 建筑内调节（实例级）
 
@@ -50,7 +52,7 @@
 
 为避免出现模拟温度断言（如 `final_temperature` 越界）：
 
-- 对最低工作温度进行钳制（`-173.15` 到 `200` 摄氏度）。
+- 对最低工作温度进行钳制（`-173` 到 `200` 摄氏度）。
 - 对吸热下限进行保护（避免过强负值导致瞬时越界）。
 - 管道短暂断气时继续使用内部存储的氢气（与原版一致），氢气耗尽后自动停机。
 
@@ -94,7 +96,6 @@
 - `STRINGS.cs`：本地化字符串键定义
 - `translations/`：多语言翻译文件（`zh/en/ja/ko/ru/de/fr`）
 - `Utils.cs`：翻译文件加载工具
-- `SetConsumerTags.cs`：可配置消耗项的预留实现
 
 ## 安装方式
 
@@ -134,7 +135,6 @@ dotnet build .\MyMassiveHeatSink.csproj -c Release
 <mod_root>/
   MyMassiveHeatSink.dll
   PLib.dll
-  config.json
   mod.yaml
   mod_info.yaml
   README.md
@@ -153,14 +153,14 @@ dotnet build .\MyMassiveHeatSink.csproj -c Release
 - `mod.yaml`
 - `mod_info.yaml`
 
-打包时它们与 `MyMassiveHeatSink.dll`、`config.json` 保持同级即可。
+打包时它们与 `MyMassiveHeatSink.dll` 保持同级即可。
 
 `PLib.dll` 是运行依赖，必须一起打包（除非已合并进 `MyMassiveHeatSink.dll`），否则 Mod 无法加载。
 
 配置文件注意事项：
 
-- 运行时会优先读取 Mod 根目录下的 `config.json`。
-- `config.json` 建议与 `MyMassiveHeatSink.dll` 同级打包发布。
+- 不需要打包 `config.json`，默认值定义在 `Config.cs` 中。
+- 玩家设置保存在 `mods/config/MyMassiveHeatSink/config.json`；1.1.0 之前保存在 Mod 根目录的旧设置不会自动迁移。
 - 最低工作温度的键名是 `minimumTemperature`，写成 `MinimumTemperatureC` 会被忽略。
 
 翻译文件注意事项：

@@ -32,7 +32,7 @@ namespace MyMassiveHeatSink
                */
             //建筑栏添加反熵热量中和器
             // 分类 "Utilities" 表示“实用”栏。
-            ModUtil.AddBuildingToPlanScreen("Utilities", "MyMassiveHeatSink");
+            ModUtil.AddBuildingToPlanScreen("Utilities", Patches.MassiveHeatSinkConfig.ID);
             planRegistered = true;
         }
     }

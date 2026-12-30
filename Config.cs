@@ -6,13 +6,38 @@ namespace MyMassiveHeatSink
     /// <summary>
     /// Mod 全局配置对象。
     /// 由 PLib 自动序列化到配置文件，并在游戏内“Mod 选项”菜单中显示。
+    /// 配置保存在 mods/config/MyMassiveHeatSink/ 下，更新 Mod 时不会被覆盖。
     /// </summary>
     [JsonObject(MemberSerialization.OptIn)]
-    [ConfigFile()]
+    [ConfigFile(SharedConfigLocation: true)]
     [RestartRequired]
-
     public class Config : SingletonOptions<Config>
     {
+        /// <summary>
+        /// 额外换热功率下限（kW）：过强的制冷可能触发模拟温度断言。
+        /// </summary>
+        internal const float MinExhaustKilowatts = -64f;
+
+        /// <summary>
+        /// 额外换热功率上限（kW）。
+        /// </summary>
+        internal const float MaxExhaustKilowatts = 500f;
+
+        /// <summary>
+        /// 最低工作温度的可设下限（摄氏度），约等于原版的 100 K。
+        /// </summary>
+        internal const float MinTemperatureC = -173f;
+
+        /// <summary>
+        /// 最低工作温度的可设上限（摄氏度）。
+        /// </summary>
+        internal const float MaxTemperatureC = 200f;
+
+        /// <summary>
+        /// 摄氏度转开尔文的偏移值。
+        /// </summary>
+        internal const float CelsiusToKelvin = 273.15f;
+
         /// <summary>
         /// 选项文本的本地化键前缀，对应 STRINGS.K24M24GG24H0_UI。
         /// PLib 会在打开选项菜单时用键查找当前语言的文本。
@@ -33,7 +58,7 @@ namespace MyMassiveHeatSink
         /// 因此下限限制在 -64，避免触发模拟温度断言。
         /// </summary>
         [Option(UiKey + "OPTION_COOLING", UiKey + "OPTION_COOLING_TOOLTIP", CategoryKey, Format = "F0")]
-        [Limit(-64.0, 500.0)]
+        [Limit(MinExhaustKilowatts, MaxExhaustKilowatts)]
         [JsonProperty]
         public float ExhaustKilowattsWhenActive { get; set; }
 
@@ -43,7 +68,7 @@ namespace MyMassiveHeatSink
         /// 使用 JsonProperty("minimumTemperature") 兼容历史配置文件键名。
         /// </summary>
         [Option(UiKey + "UI_1", UiKey + "OPTION_MIN_TEMPERATURE_TOOLTIP", CategoryKey, Format = "F0")]
-        [Limit(-173.0, 200.0)]
+        [Limit(MinTemperatureC, MaxTemperatureC)]
         [JsonProperty("minimumTemperature")]
         public float MinimumTemperatureC { get; set; }
 
@@ -54,10 +79,10 @@ namespace MyMassiveHeatSink
         public Config()
         {
             //默认选项内容
-            // 默认换热功率：-16kW（相对温和，接近原版平衡）。
-            this.ExhaustKilowattsWhenActive = -16f;
-            // 默认最低工作温度：100℃（现有项目逻辑保持一致）。
-            this.MinimumTemperatureC = 100f;
+            // 默认换热功率：-64 kW（可设的最强制冷）。
+            this.ExhaustKilowattsWhenActive = -64f;
+            // 默认最低工作温度：-173℃（与原版的 100 K 基本一致）。
+            this.MinimumTemperatureC = -173f;
         }
     }
 }

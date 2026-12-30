@@ -47,8 +47,8 @@ msgstr "冷却効果"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP"
-msgid "设置反熵热量中和器的每秒降温效果"
-msgstr "反エントロピー熱中和装置の毎秒冷却効果を設定します"
+msgid "额外换热功率（kDTU/s）：负数制冷，正数放热。建筑另有固定的 64 kDTU/s 制冷（工作时）"
+msgstr "追加の熱交換量（kDTU/s）：負の値で冷却、正の値で加熱します。稼働中は別途 64 kDTU/s の固定冷却があります"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP"

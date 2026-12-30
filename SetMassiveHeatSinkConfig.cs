@@ -18,21 +18,6 @@ namespace MyMassiveHeatSink
         private const int CopySettingsEventId = -905833192;
 
         /// <summary>
-        /// 建筑安全温度下限（摄氏度）。
-        /// </summary>
-        private const float MinTemperatureC = -173f;
-
-        /// <summary>
-        /// 建筑安全温度上限（摄氏度）。
-        /// </summary>
-        private const float MaxTemperatureC = 200f;
-
-        /// <summary>
-        /// 摄氏度转开尔文的偏移值。
-        /// </summary>
-        private const float CelsiusToKelvin = 273.15f;
-
-        /// <summary>
         /// “尚未设置”标记：必须落在有效温度范围之外，OnSpawn 据此识别新建建筑。
         /// </summary>
         private const float UnsetTemperatureC = float.MinValue;
@@ -51,7 +36,7 @@ namespace MyMassiveHeatSink
         /// </summary>
         public float GetSliderMin(int index)
         {
-            return MinTemperatureC;
+            return Config.MinTemperatureC;
         }
 
         /// <summary>
@@ -60,7 +45,7 @@ namespace MyMassiveHeatSink
         public float GetSliderMax(int index)
         {
             // 与 Config 上限保持一致，避免 UI 可选值与实际生效值不一致。
-            return MaxTemperatureC;
+            return Config.MaxTemperatureC;
         }
 
         /// <summary>
@@ -100,10 +85,10 @@ namespace MyMassiveHeatSink
         /// </summary>
         internal void SyncInstanceTemperature()
         {
-            float clampedC = Mathf.Clamp(this.CurrentMinimumTemperatureC, MinTemperatureC, MaxTemperatureC);
+            float clampedC = Mathf.Clamp(this.CurrentMinimumTemperatureC, Config.MinTemperatureC, Config.MaxTemperatureC);
             this.CurrentMinimumTemperatureC = clampedC;
             // 建筑内可调：直接作用于当前建筑实例，不修改全局配置。
-            this.minimumOperatingTemperature.minimumTemperature = clampedC + CelsiusToKelvin;
+            this.minimumOperatingTemperature.minimumTemperature = clampedC + Config.CelsiusToKelvin;
         }
 
         /// <summary>
@@ -131,7 +116,7 @@ namespace MyMassiveHeatSink
         {
             base.OnSpawn();
             // 新建建筑时，用当前全局配置作为初始值；存档加载时保留序列化值。
-            if (this.CurrentMinimumTemperatureC < MinTemperatureC || this.CurrentMinimumTemperatureC > MaxTemperatureC)
+            if (this.CurrentMinimumTemperatureC < Config.MinTemperatureC || this.CurrentMinimumTemperatureC > Config.MaxTemperatureC)
             {
                 this.CurrentMinimumTemperatureC = SingletonOptions<Config>.Instance.MinimumTemperatureC;
             }

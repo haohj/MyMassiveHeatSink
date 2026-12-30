@@ -47,8 +47,8 @@ msgstr "냉각 효과"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP"
-msgid "设置反熵热量中和器的每秒降温效果"
-msgstr "반엔트로피 열 중화기의 초당 냉각 효과를 설정합니다"
+msgid "额外换热功率（kDTU/s）：负数制冷，正数放热。建筑另有固定的 64 kDTU/s 制冷（工作时）"
+msgstr "추가 열 교환량 (kDTU/s): 음수는 냉각, 양수는 가열입니다. 작동 중에는 별도로 64 kDTU/s의 고정 냉각이 있습니다"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP"

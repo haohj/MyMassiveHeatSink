@@ -21,29 +21,13 @@ namespace MyMassiveHeatSink
         public class MassiveHeatSinkConfig : IBuildingConfig
         {
             /// <summary>
-            /// 安全下限：建筑主动换热功率（kW）。
-            /// 值越小（越负）代表制冷越强；过强制冷会让局部单帧温度过低，可能越过模拟允许区间。
-            /// </summary>
-            private const float MinSafeCoolingKw = -64f;
-            /// <summary>
-            /// 安全下限：允许配置的最低工作温度（摄氏度）。
-            /// 对应绝对零度上方的游戏安全值（约 100 K -> -173.15 C）。
-            /// </summary>
-            private const float MinSafeTemperatureC = -173.15f;
-            /// <summary>
-            /// 安全上限：允许配置的最高工作温度（摄氏度）。
-            /// 上限本身不是模拟硬限制，主要用于约束 UI 输入，防止过度配置导致玩法异常。
-            /// </summary>
-            private const float MaxSafeTemperatureC = 200f;
-
-            /// <summary>
             /// 创建建筑定义（BuildingDef）。
             /// 这里定义的是“静态属性”，例如大小、材质、建造位置、功耗外观等。
             /// </summary>
             public override BuildingDef CreateBuildingDef()
             {
                 // ===== 基础标识与外观 =====
-                string id = "MyMassiveHeatSink";
+                string id = ID;
                 int width = 4;
                 int height = 4;
                 string anim = "massiveheatsink_kanim";
@@ -57,12 +41,11 @@ namespace MyMassiveHeatSink
                 // ===== 噪音与装饰 =====
                 EffectorValues tier2 = NOISE_POLLUTION.NOISY.TIER5;
                 BuildingDef buildingDef = BuildingTemplates.CreateBuildingDef(id, width, height, anim, hitpoints, construction_time, tier, raw_METALS, melting_point, build_location_rule, BUILDINGS.DECOR.BONUS.TIER2, tier2, 0.2f);
-                //建筑物活动时的功率（负值表示吸热）
-                //buildingDef.ExhaustKilowattsWhenActive = -16f;
-                // Clamp aggressive cooling to avoid driving simulation temperatures out of valid range.
-                buildingDef.ExhaustKilowattsWhenActive = Mathf.Max(
+                // 建筑物活动时的额外换热功率（负值表示吸热）；手改配置文件可能越界，因此再钳制一次。
+                buildingDef.ExhaustKilowattsWhenActive = Mathf.Clamp(
                     SingletonOptions<Config>.Instance.ExhaustKilowattsWhenActive,
-                    MinSafeCoolingKw
+                    Config.MinExhaustKilowatts,
+                    Config.MaxExhaustKilowatts
                 );
                 //建筑物活动时的自身发热功率（负值表示冷却）
                 buildingDef.SelfHeatKilowattsWhenActive = -64f;
@@ -93,16 +76,14 @@ namespace MyMassiveHeatSink
                 go.AddOrGet<MassiveHeatSink>();
                 //添加信号输入，方便自动化控制温度
                 go.AddOrGet<LogicOperationalController>();
-                //最低温度是100k，也就是-173.15℃
-                //go.AddOrGet<MinimumOperatingTemperature>().minimumTemperature = 100f;
-                //改为动态调整，并且转换成摄氏度
+                // 最低工作温度取自全局配置（摄氏度），每台建筑可再用滑条单独调整。
                 float minimumTemperatureC = Mathf.Clamp(
                     SingletonOptions<Config>.Instance.MinimumTemperatureC,
-                    MinSafeTemperatureC,
-                    MaxSafeTemperatureC
+                    Config.MinTemperatureC,
+                    Config.MaxTemperatureC
                 );
                 // 游戏内部温度单位是开尔文(K)，这里将摄氏度配置转换为 K。
-                go.AddOrGet<MinimumOperatingTemperature>().minimumTemperature = minimumTemperatureC + 273.15f;
+                go.AddOrGet<MinimumOperatingTemperature>().minimumTemperature = minimumTemperatureC + Config.CelsiusToKelvin;
                 PrimaryElement component = go.GetComponent<PrimaryElement>();
                 // 建筑实体元素：铁。会影响导热和材质相关行为。
                 component.SetElement(SimHashes.Iron, true);
@@ -111,21 +92,13 @@ namespace MyMassiveHeatSink
                 // 循环播放机械工作音效。
                 go.AddOrGet<LoopingSounds>();
                 // 小容量存储：满足转换器/管道消费者运行所需缓存。
-                go.AddOrGet<Storage>().capacityKg = 0.099999994f;
+                go.AddOrGet<Storage>().capacityKg = StorageCapacity;
                 //设置消耗氢气
-                // TODO 正式发布版本
                 go.AddOrGet<ElementConverter>().consumedElements = new ElementConverter.ConsumedElement[]
                 {
                     new ElementConverter.ConsumedElement(ElementLoader.FindElementByHash(SimHashes.Hydrogen).tag, 0.01f,
                         true)
                 };
-                // TODO 个人使用版本
-                /* ElementConverter elementConverter = go.AddComponent<ElementConverter>();
-                elementConverter.consumedElements = new ElementConverter.ConsumedElement[]
-                {
-                    // 当前版本允许任意气体作为输入，便于测试（正式发布可改回仅氢气）。
-                    new ElementConverter.ConsumedElement(GameTags.Gas, 0.05f, true)
-                }; */
                 //管道输出消耗配置
                 ConduitConsumer conduitConsumer = go.AddOrGet<ConduitConsumer>();
                 conduitConsumer.conduitType = ConduitType.Gas;
@@ -133,9 +106,6 @@ namespace MyMassiveHeatSink
                 conduitConsumer.consumptionRate = 100f;
                 //设置元素，其它元素输入则会提示元素错误
                 conduitConsumer.capacityTag = GameTagExtensions.Create(SimHashes.Hydrogen);
-                //TODO 个人使用版本
-                //conduitConsumer.capacityTag = GameTags.Gas;
-                //conduitConsumer.capacityKG = 0.099999994f;
                 // 与原版一致：管道短暂断气时继续使用内部存储的氢气。
                 // 氢气耗尽后 MassiveHeatSink 会自行停机，不会无输入持续工作。
                 conduitConsumer.forceAlwaysSatisfied = true;
@@ -144,7 +114,6 @@ namespace MyMassiveHeatSink
                 // 电力激活控制：显示工作状态并参与建筑功耗逻辑。
                 go.AddOrGetDef<PoweredActiveController.Def>();
                 go.GetComponent<Deconstructable>().allowDeconstruction = true;
-                go.AddOrGet<Demolishable>();
                 go.AddOrGetDef<PoweredActiveController.Def>().showWorkingStatus = true;
                 Prioritizable.AddRef(go);
             }
@@ -159,30 +128,7 @@ namespace MyMassiveHeatSink
                 Prioritizable.AddRef(go);
                 // 挂载建筑内滑条配置组件：允许每台建筑独立调整参数。
                 go.AddOrGet<SetMassiveHeatSinkConfig>();
-                //BuildingTemplates.CreateDefaultStorage(go, false).SetDefaultStoredItemModifiers(MassiveHeatSinkConfig.IncubatorStorage);
-                //可以接受带Egg标签的物品
                 go.AddOrGet<MassiveHeatSink>();
-                //massiveHeatSink.AddDepositTag(GameTags.Egg);
-            }
-
-            //建造后预览
-            /// <summary>
-            /// 建筑预览阶段（放置蓝图时）。
-            /// 保持最小逻辑，避免在预览期写入激进参数影响运行时状态。
-            /// </summary>
-            public override void DoPostConfigurePreview(BuildingDef def, GameObject go)
-            {
-                base.DoPostConfigurePreview(def, go);
-            }
-
-            //建造后配置
-            /// <summary>
-            /// 建造中阶段（UnderConstruction）配置。
-            /// 当前没有额外逻辑，仅保留重写点便于后续扩展。
-            /// </summary>
-            public override void DoPostConfigureUnderConstruction(GameObject go)
-            {
-                base.DoPostConfigureUnderConstruction(go);
             }
 
             /// <summary>
@@ -191,12 +137,7 @@ namespace MyMassiveHeatSink
             public const string ID = "MyMassiveHeatSink";
 
             /// <summary>
-            /// 预留常量：理论输入消耗速率（当前未直接使用）。
-            /// </summary>
-            private const float ConsumptionRate = 10f;
-
-            /// <summary>
-            /// 预留常量：内部存储容量（当前由代码直接赋值，同步保留常量便于后续统一管理）。
+            /// 内部存储容量（kg）。
             /// </summary>
             private const float StorageCapacity = 0.099999994f;
         }
