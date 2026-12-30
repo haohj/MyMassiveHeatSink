@@ -14,6 +14,17 @@ namespace MyMassiveHeatSink
     public class Config : SingletonOptions<Config>
     {
         /// <summary>
+        /// 选项文本的本地化键前缀，对应 STRINGS.K24M24GG24H0_UI。
+        /// PLib 会在打开选项菜单时用键查找当前语言的文本。
+        /// </summary>
+        private const string UiKey = "STRINGS.K24M24GG24H0_UI.";
+
+        /// <summary>
+        /// 选项分组名的本地化键，复用建筑名称。
+        /// </summary>
+        private const string CategoryKey = "STRINGS.BUILDINGS.PREFABS.MYMASSIVEHEATSINK.NAME";
+
+        /// <summary>
         /// 建筑的换热功率（kW）。
         /// 负值代表“吸热/制冷”，正值代表“放热”。
         /// 
@@ -21,7 +32,7 @@ namespace MyMassiveHeatSink
         /// 过小（过于负）的值会造成局部温度变化过激，
         /// 因此下限限制在 -64，避免触发模拟温度断言。
         /// </summary>
-        [Option("降温效果", "设置反熵热量中和器的每秒降温效果", "反熵热量中和器", Format = "F0")]
+        [Option(UiKey + "OPTION_COOLING", UiKey + "OPTION_COOLING_TOOLTIP", CategoryKey, Format = "F0")]
         [Limit(-64.0, 500.0)]
         [JsonProperty]
         public float ExhaustKilowattsWhenActive { get; set; }
@@ -31,7 +42,7 @@ namespace MyMassiveHeatSink
         /// 当环境低于该温度时，建筑将不再继续工作（由 MinimumOperatingTemperature 控制）。
         /// 使用 JsonProperty("minimumTemperature") 兼容历史配置文件键名。
         /// </summary>
-        [Option("最低工作温度", "设置反熵热量中和器的最低工作温度，单位是℃", "反熵热量中和器", Format = "F0")]
+        [Option(UiKey + "UI_1", UiKey + "OPTION_MIN_TEMPERATURE_TOOLTIP", CategoryKey, Format = "F0")]
         [Limit(-173.0, 200.0)]
         [JsonProperty("minimumTemperature")]
         public float MinimumTemperatureC { get; set; }

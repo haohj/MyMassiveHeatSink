@@ -11,6 +11,11 @@ namespace MyMassiveHeatSink
     internal class Utils
     {
         /// <summary>
+        /// 回退语言：游戏为默认英文，或当前语言没有对应翻译文件时使用。
+        /// </summary>
+        private const string FallbackLanguageCode = "en";
+
+        /// <summary>
         /// 懒加载缓存的 ModInfo 对象。
         /// 仅首次访问时创建，后续复用。
         /// </summary>
@@ -42,28 +47,35 @@ namespace MyMassiveHeatSink
             string name = executingAssembly.GetName().Name;
             // 约定目录：Mod 根目录/translations
             string path = Path.Combine(Path.GetDirectoryName(executingAssembly.Location), "translations");
-            Localization.Locale locale = Localization.GetLocale();
-            bool flag = locale != null;
-            if (flag)
+            // 游戏使用默认英文时 GetLocale() 返回 null，此时按英文处理。
+            string code = Localization.GetLocale()?.Code;
+            if (string.IsNullOrEmpty(code))
             {
-                try
+                code = FallbackLanguageCode;
+            }
+            try
+            {
+                // 根据当前语言代码拼装文件名，如 zh.po / en.po；没有对应翻译时回退到英文。
+                string file = Path.Combine(path, code + ".po");
+                if (!File.Exists(file))
                 {
-                    // 根据当前语言代码拼装文件名，如 zh.po / en.po。
-                    string text = Path.Combine(path, locale.Code + ".po");
-                    Debug.LogWarning(name + " lang file: " + text);
-                    bool flag2 = File.Exists(text);
-                    if (flag2)
-                    {
-                        // 如果文件存在，载入并覆盖对应字符串。
-                        Debug.Log(name + ": Localize file found " + text);
-                        Localization.OverloadStrings(Localization.LoadStringsFile(text, false));
-                    }
+                    file = Path.Combine(path, FallbackLanguageCode + ".po");
                 }
-                catch
+                if (File.Exists(file))
                 {
-                    // 本地化失败时仅告警，不阻断 Mod 主流程。
-                    Debug.LogWarning(name + " Failed to load localization.");
+                    // 如果文件存在，载入并覆盖对应字符串。
+                    Debug.Log(name + ": Localize file found " + file);
+                    Localization.OverloadStrings(Localization.LoadStringsFile(file, false));
                 }
+                else
+                {
+                    Debug.LogWarning(name + ": Localize file not found " + file);
+                }
+            }
+            catch (Exception e)
+            {
+                // 本地化失败时仅告警，不阻断 Mod 主流程。
+                Debug.LogWarning(name + " Failed to load localization. " + e);
             }
             // 根据 root 类型生成 LocString 键，确保代码侧引用有效。
             LocString.CreateLocStringKeys(root, "");

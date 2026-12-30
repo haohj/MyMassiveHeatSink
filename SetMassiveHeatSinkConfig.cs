@@ -33,6 +33,11 @@ namespace MyMassiveHeatSink
         private const float CelsiusToKelvin = 273.15f;
 
         /// <summary>
+        /// “尚未设置”标记：必须落在有效温度范围之外，OnSpawn 据此识别新建建筑。
+        /// </summary>
+        private const float UnsetTemperatureC = float.MinValue;
+
+        /// <summary>
         /// 滑条小数位数（0 表示整数步进）。
         /// </summary>
         public int SliderDecimalPlaces(int index)
@@ -60,12 +65,13 @@ namespace MyMassiveHeatSink
 
         /// <summary>
         /// 滑条标题（本地化键）。
+        /// 游戏会用返回值查字符串表，因此必须返回键，而不是文本本身。
         /// </summary>
         public string SliderTitleKey
         {
             get
             {
-                return STRINGS.K24M24GG24H0_UI.UI_1;
+                return STRINGS.K24M24GG24H0_UI.UI_1.key.String;
             }
         }
 
@@ -169,9 +175,10 @@ namespace MyMassiveHeatSink
         /// <summary>
         /// 当前滑条值（序列化字段）：
         /// 用于保存建筑实例自身设置，支持存档/读档恢复。
+        /// 默认值为“未设置”标记，新建建筑会在 OnSpawn 中改用全局配置。
         /// </summary>
         [Serialize]
-        public float AA = 100f;
+        public float AA = UnsetTemperatureC;
 
         /// <summary>
         /// 语义化访问器：建筑实例最低工作温度（摄氏度）。

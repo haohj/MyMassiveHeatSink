@@ -56,17 +56,32 @@ namespace MyMassiveHeatSink
             /// <summary>
             /// 滑条标题文本。
             /// </summary>
-            public static LocString UI_1 = "降温效果";
+            public static LocString UI_1 = "最低工作温度";
 
             /// <summary>
             /// 滑条提示文本。
             /// </summary>
-            public static LocString UI_2 = "设置反熵热量中和器的每秒降温效果";
+            public static LocString UI_2 = "设置反熵热量中和器的最低工作温度，低于该温度时停止工作";
 
             /// <summary>
             /// 滑条单位文本（摄氏度）。
             /// </summary>
             public static LocString UI_3 = "  ℃";
+
+            /// <summary>
+            /// Mod 选项：降温效果标题。
+            /// </summary>
+            public static LocString OPTION_COOLING = "降温效果";
+
+            /// <summary>
+            /// Mod 选项：降温效果提示。
+            /// </summary>
+            public static LocString OPTION_COOLING_TOOLTIP = "设置反熵热量中和器的每秒降温效果";
+
+            /// <summary>
+            /// Mod 选项：最低工作温度提示（标题复用 UI_1）。
+            /// </summary>
+            public static LocString OPTION_MIN_TEMPERATURE_TOOLTIP = "设置反熵热量中和器的最低工作温度，单位是℃";
         }
     }
 }

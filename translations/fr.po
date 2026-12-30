@@ -28,16 +28,30 @@ msgstr "Un neutralisateur thermique anti-entropie configurable."
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_1
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_1"
-msgid "降温效果"
-msgstr "Effet de refroidissement"
+msgid "最低工作温度"
+msgstr "Temperature minimale de fonctionnement"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_2
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_2"
-msgid "设置反熵热量中和器的每秒降温效果"
-msgstr "Definit le refroidissement par seconde du neutralisateur thermique"
+msgid "设置反熵热量中和器的最低工作温度，低于该温度时停止工作"
+msgstr "Definit la temperature minimale de fonctionnement du neutralisateur thermique. Il s'arrete en dessous de cette temperature"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_3
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_3"
 msgid "  ℃"
 msgstr "  °C"
 
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING"
+msgid "降温效果"
+msgstr "Effet de refroidissement"
+
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP"
+msgid "设置反熵热量中和器的每秒降温效果"
+msgstr "Definit le refroidissement par seconde du neutralisateur thermique"
+
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP"
+msgid "设置反熵热量中和器的最低工作温度，单位是℃"
+msgstr "Definit la temperature minimale de fonctionnement du neutralisateur thermique, en °C"

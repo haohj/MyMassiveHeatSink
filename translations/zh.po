@@ -27,16 +27,30 @@ msgstr "一个可配置的反熵热量中和器。"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_1
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_1"
-msgid "降温效果"
-msgstr "降温效果"
+msgid "最低工作温度"
+msgstr "最低工作温度"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_2
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_2"
-msgid "设置反熵热量中和器的每秒降温效果"
-msgstr "设置反熵热量中和器的每秒降温效果"
+msgid "设置反熵热量中和器的最低工作温度，低于该温度时停止工作"
+msgstr "设置反熵热量中和器的最低工作温度，低于该温度时停止工作"
 
 #. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_3
 msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.UI_3"
 msgid "  ℃"
 msgstr "  ℃"
 
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING"
+msgid "降温效果"
+msgstr "降温效果"
+
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_COOLING_TOOLTIP"
+msgid "设置反熵热量中和器的每秒降温效果"
+msgstr "设置反熵热量中和器的每秒降温效果"
+
+#. MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP
+msgctxt "MyMassiveHeatSink.STRINGS.K24M24GG24H0_UI.OPTION_MIN_TEMPERATURE_TOOLTIP"
+msgid "设置反熵热量中和器的最低工作温度，单位是℃"
+msgstr "设置反熵热量中和器的最低工作温度，单位是℃"

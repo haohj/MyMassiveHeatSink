@@ -29,7 +29,7 @@
   - 含义：建筑工作时额外吸/放热功率（kW）。
   - 负值表示吸热（制冷），正值表示放热。
   - 当前限制：`[-64.0, 500.0]`（代码中仍会做安全钳制）。
-- `MinimumTemperatureC`（兼容旧配置键：`minimumTemperature`）
+- `minimumTemperature`（对应代码属性 `MinimumTemperatureC`，配置文件中只识别 `minimumTemperature`）
   - 含义：最低工作温度（单位：摄氏度）。
   - 低于该温度时建筑停止工作。
   - 当前限制：`[-173.0, 200.0]`。
@@ -52,7 +52,7 @@
 
 - 对最低工作温度进行钳制（`-173.15` 到 `200` 摄氏度）。
 - 对吸热下限进行保护（避免过强负值导致瞬时越界）。
-- 建筑输入不再强制“永远满足”（`forceAlwaysSatisfied = false`），防止无输入也持续运行。
+- 管道短暂断气时继续使用内部存储的氢气（与原版一致），氢气耗尽后自动停机。
 
 ## 常见问题（FAQ）
 
@@ -63,16 +63,10 @@
 建议将配置调整到安全范围，例如：
 
 ```json
-{"ExhaustKilowattsWhenActive":-64.0,"MinimumTemperatureC":-173.0}
+{"ExhaustKilowattsWhenActive":-64.0,"minimumTemperature":-173.0}
 ```
 
 更保守配置：
-
-```json
-{"ExhaustKilowattsWhenActive":-16.0,"MinimumTemperatureC":100.0}
-```
-
-兼容旧键：
 
 ```json
 {"ExhaustKilowattsWhenActive":-16.0,"minimumTemperature":100.0}
@@ -139,6 +133,7 @@ dotnet build .\MyMassiveHeatSink.csproj -c Release
 ```text
 <mod_root>/
   MyMassiveHeatSink.dll
+  PLib.dll
   config.json
   mod.yaml
   mod_info.yaml
@@ -160,16 +155,18 @@ dotnet build .\MyMassiveHeatSink.csproj -c Release
 
 打包时它们与 `MyMassiveHeatSink.dll`、`config.json` 保持同级即可。
 
+`PLib.dll` 是运行依赖，必须一起打包（除非已合并进 `MyMassiveHeatSink.dll`），否则 Mod 无法加载。
+
 配置文件注意事项：
 
 - 运行时会优先读取 Mod 根目录下的 `config.json`。
 - `config.json` 建议与 `MyMassiveHeatSink.dll` 同级打包发布。
-- 支持旧键 `minimumTemperature`（对应代码属性 `MinimumTemperatureC`）。
+- 最低工作温度的键名是 `minimumTemperature`，写成 `MinimumTemperatureC` 会被忽略。
 
 翻译文件注意事项：
 
 - `translations` 目录必须与 `MyMassiveHeatSink.dll` 同级。
-- 如果缺少某个语言的 `.po` 文件，该语言会回退到代码默认文案（中文）。
+- 如果缺少某个语言的 `.po` 文件，该语言会回退到英文（`en.po`）；英文文件也缺失时使用代码默认文案（中文）。
 - 不要把翻译文件放在 `mod-config/translations` 作为最终发布路径。
 
 ### 4) 本地安装测试（不经过工坊）

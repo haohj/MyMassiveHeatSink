@@ -136,8 +136,9 @@ namespace MyMassiveHeatSink
                 //TODO 个人使用版本
                 //conduitConsumer.capacityTag = GameTags.Gas;
                 //conduitConsumer.capacityKG = 0.099999994f;
-                // 生产环境应按真实供给判定，避免“无输入也持续工作”的异常行为。
-                conduitConsumer.forceAlwaysSatisfied = false;
+                // 与原版一致：管道短暂断气时继续使用内部存储的氢气。
+                // 氢气耗尽后 MassiveHeatSink 会自行停机，不会无输入持续工作。
+                conduitConsumer.forceAlwaysSatisfied = true;
                 // 错误元素处理策略：倾倒。
                 conduitConsumer.wrongElementResult = ConduitConsumer.WrongElementResult.Dump;
                 // 电力激活控制：显示工作状态并参与建筑功耗逻辑。
